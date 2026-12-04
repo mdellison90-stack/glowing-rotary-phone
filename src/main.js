@@ -27,16 +27,19 @@ function createWindow () {
   const mainWindow = new BrowserWindow(options)
 
   // Events to Actions
-  ipcMain.handle(CHANNEL_GENERATE_KEYS, (event, ...args) => {
-    return generateKeys(...args)
+  ipcMain.handle(CHANNEL_GENERATE_KEYS, async (event, ...args) => {
+    const result = await generateKeys(...args)
+    return result
   })
 
-  ipcMain.handle(CHANNEL_GENERATE_PUBLIC_KEYS, (event, ...args) => {
-    return generatePublicKey(...args)
+  ipcMain.handle(CHANNEL_GENERATE_PUBLIC_KEYS, async (event, ...args) => {
+    const result = await generatePublicKey(...args)
+    return result
   })
 
-  ipcMain.handle(CHANNEL_COPY_KEY, (event, ...args) => {
-    return copyKey(...args)
+  ipcMain.handle(CHANNEL_COPY_KEY, async (event, ...args) => {
+    const result = await copyKey(...args)
+    return result
   })
 
   ipcMain.handle(CHANNEL_SAVE_KEY, async (event, ...args) => {
@@ -63,43 +66,55 @@ app.on('window-all-closed', function () {
 })
 
 // Actions
-function generateKeys (keyType) {
-  const commonEncodings = {
-    publicKeyEncoding: {
-      type: 'spki',
-      format: 'pem'
-    },
-    privateKeyEncoding: {
-      type: 'pkcs8',
-      format: 'pem'
-    }
-  }
-
+async function generateKeys (keyType) {
   if (keyType === 'rsa-2048') {
     return generateKeyPairSync('rsa', {
       modulusLength: 2048,
-      ...commonEncodings
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      },
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
+      }
     })
   } else if (keyType === 'rsa-4096') {
     return generateKeyPairSync('rsa', {
       modulusLength: 4096,
-      ...commonEncodings
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      },
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
+      }
     })
   } else {
-    return generateKeyPairSync('ed25519', commonEncodings)
+    return generateKeyPairSync('ed25519', {
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      },
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
+      }
+    })
   }
 }
 
-function generatePublicKey (privateKey) {
+async function generatePublicKey (privateKey) {
   try {
-    const publicKeyObject = createPublicKey(privateKey)
-    return publicKeyObject.export({ format: 'pem', type: 'spki' })
+    const publickKeyObject = createPublicKey(privateKey)
+    return publickKeyObject.export({ format: 'pem', type: 'spki' })
   } catch (error) {
     return ''
   }
 }
 
-function copyKey (data) {
+async function copyKey (data) {
   clipboard.writeText(data)
 }
 
