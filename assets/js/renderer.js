@@ -1,4 +1,12 @@
 // Utils
+function debounce (func, delay) {
+  let timeoutId
+  return function (...args) {
+    clearTimeout(timeoutId)
+    timeoutId = setTimeout(() => func.apply(this, args), delay)
+  }
+}
+
 function setButtonsDisabledState (state) {
   document.getElementById('public-key-copy-button').disabled = state
   document.getElementById('public-key-save-button').disabled = state
@@ -34,6 +42,8 @@ const generatePublicKey = async () => {
     setButtonsDisabledState(true)
   }
 }
+
+const debouncedGeneratePublicKey = debounce(generatePublicKey, 300)
 
 const copyKey = async (keyTypeLabel) => {
   const keyTypeId = keyTypeLabel.toLowerCase()
@@ -82,7 +92,7 @@ generateKeysButton.addEventListener('click', function () {
 
 const privateKeyTextArea = document.getElementById('private-key-text-area')
 privateKeyTextArea.addEventListener('input', function () {
-  generatePublicKey()
+  debouncedGeneratePublicKey()
 })
 
 const privateKeyCopyButton = document.getElementById('private-key-copy-button')
