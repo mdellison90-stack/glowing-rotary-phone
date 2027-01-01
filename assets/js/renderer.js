@@ -33,6 +33,7 @@ const generateKeys = async () => {
 const generatePublicKey = async () => {
   const privateKey = document.getElementById('private-key-text-area').value
   const publicKey = await window.utils.generatePublicKey(privateKey)
+  if (privateKey !== document.getElementById('private-key-text-area').value) return
   document.getElementById('public-key-text-area').value = publicKey
 
   if (publicKey) {
@@ -90,6 +91,8 @@ generateKeysButton.addEventListener('click', function () {
 
 const privateKeyTextArea = document.getElementById('private-key-text-area')
 privateKeyTextArea.addEventListener('input', function () {
+  document.getElementById('public-key-text-area').value = ''
+  change_buttons_disabled_state(true)
   debouncedGeneratePublicKey()
 })
 
